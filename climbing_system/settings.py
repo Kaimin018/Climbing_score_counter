@@ -14,11 +14,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # 從環境變數讀取，如果沒有則使用開發環境的預設值
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-climbing-score-system-dev-key-change-in-production')
+SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-only-insecure-key-do-not-use-in-production')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # 生產環境請設置環境變數 DEBUG=False
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+# 生產環境（Vercel/Render）預設關閉；本機開發預設開啟。可用 DEBUG=true/false 覆寫。
+_debug_env = os.environ.get('DEBUG')
+if _debug_env is not None:
+    DEBUG = _debug_env.lower() in ('true', '1', 'yes')
+else:
+    DEBUG = not (os.getenv('VERCEL') or os.getenv('RENDER'))
 
 # 從環境變數讀取允許的主機，如果沒有則允許所有（僅開發環境）
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',') if os.environ.get('ALLOWED_HOSTS') else ['*']
